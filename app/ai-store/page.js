@@ -33,7 +33,10 @@ export default function AiStorePage() {
   const [storeArea, setStoreArea] = useState('');
   const [storeType, setStoreType] = useState('음식점·카페');
   const [storeMenu, setStoreMenu] = useState('');
+  const [extraNote, setExtraNote] = useState('');
   const [selectedPerks, setSelectedPerks] = useState(['주차 가능', '예약·상담 가능']);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
   const [aiReport, setAiReport] = useState(null);
 
   const [shareModal, setShareModal] = useState(null);
@@ -46,49 +49,33 @@ export default function AiStorePage() {
     );
   };
 
-  const runAiDiagnosis = () => {
-    const name = storeName.trim() || '우리동네 대표매장';
-    const area = storeArea.trim() || '우리동네';
-    const menu = storeMenu.trim() || '시그니처 대표서비스';
-    const shortType = storeType.split('·')[0];
-
-    let score = 48;
-    if (storeName.trim()) score += 10;
-    if (storeArea.trim()) score += 12;
-    if (storeMenu.trim()) score += 12;
-    score += Math.min(selectedPerks.length * 4, 16);
-    if (score > 98) score = 98;
-
-    const keywords = [
-      `${area} ${shortType} 추천`,
-      `${area} ${menu.split(',')[0].trim()}`,
-      ...selectedPerks.slice(0, 3).map((p) => `${area} ${p}`),
-    ].slice(0, 5);
-
-    const placeBio = `[${area} ${storeType} · ${name}]\n${area}에서 ${selectedPerks.slice(0, 2).join(', ') || '편안한 이용'}으로 찾기 좋은 ${name}입니다. 대표 항목인 '${menu}'를 정성껏 제공하며, 방문 목적에 맞춘 쾌적한 환경을 갖추고 있습니다.`;
-
-    const qnaList = [
-      `Q1. ${area}에서 ${selectedPerks[0] || '방문하기 좋은'} ${shortType} 어디가 좋을까요?\nA1. '${name}'을 추천합니다. 대표 항목(${menu})과 함께 ${selectedPerks.slice(0, 2).join(', ') || '친절한 안내'}를 갖추고 있어 만족도가 높습니다.`,
-      `Q2. ${area} ${menu.split(',')[0].trim()} 잘하는 곳 특징은 무엇인가요?\nA2. ${name}은 ${selectedPerks[1] || selectedPerks[0] || '쾌적한 공간'} 조건을 갖추고 있어 처음 방문하시는 분들도 편하게 이용하실 수 있습니다.`,
-      `Q3. ${area} 근처에서 예약이나 문의가 편한 ${shortType}이 있나요?\nA3. ${name}은 네이버 플레이스를 통해 영업시간과 대표 메뉴(${menu})를 투명하게 안내하고 있습니다.`,
-    ].join('\n\n');
-
-    const snsPost = `✨ ${area}에서 ${shortType} 찾으신다면 '${name}'!\n\n대표 추천: ${menu}\n우리 매장 강점: ${selectedPerks.map((p) => `✔ ${p}`).join(' ')}\n\n오늘도 정성을 다해 준비했습니다. 편하게 들러주세요!\n\n${keywords.map((k) => `#${k.replace(/\s+/g, '')}`).join(' ')} #${area.replace(/\s+/g, '')}추천`;
-
-    setAiReport({
-      name,
-      area,
-      storeType,
-      score,
-      keywords,
-      placeBio,
-      qnaList,
-      snsPost,
-      missingTip:
-        selectedPerks.length < 2
-          ? '매장 강점 태그를 2개 이상 추가하면 AI의 상황별 추천 확률이 크게 올라갑니다.'
-          : '아래 소개글과 예상 Q&A를 네이버 플레이스 소개란·소식란에 등록해 두시면 AI 검색 노출에 유리합니다.',
-    });
+  const runAiDiagnosis = async () => {
+    setAiError('');
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/ai-diagnosis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeName,
+          storeArea,
+          storeType,
+          storeMenu,
+          extraNote,
+          selectedPerks,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok || !data.report) {
+        setAiError(data.message || 'AI 진단에 실패했습니다. 다시 시도해 주세요.');
+      } else {
+        setAiReport(data.report);
+      }
+    } catch {
+      setAiError('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -184,15 +171,15 @@ export default function AiStorePage() {
       <header style={{ padding: '18px 20px 14px', borderBottom: '1px solid #f0f2f5' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: '#2563eb', backgroundColor: '#eff6ff', padding: '4px 10px', borderRadius: 99 }}>
-            AI 검색 최적화 (GEO)
+            실시간 AI 검색 진단
           </span>
-          <span style={{ fontSize: 12, color: '#8b95a1' }}>회원가입 0원 · 즉시 진단</span>
+          <span style={{ fontSize: 12, color: '#8b95a1' }}>회원가입 0원 · 맞춤 생성</span>
         </div>
         <h1 style={{ fontSize: 20, fontWeight: 800, margin: '10px 0 4px', letterSpacing: '-0.4px' }}>
           우리 가게 AI 검색 추천 진단
         </h1>
         <p style={{ fontSize: 13, color: '#4e5968', margin: 0 }}>
-          AI가 손님에게 우리 가게를 추천하도록 소개글·Q&amp;A·홍보 문구를 만들어 드립니다.
+          AI가 매장 특징을 분석해 소개글·Q&amp;A·홍보글·리뷰 답글까지 작성해 드립니다.
         </p>
 
         <nav style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginTop: 14, backgroundColor: '#f2f4f6', padding: 4, borderRadius: 12 }}>
@@ -216,7 +203,7 @@ export default function AiStorePage() {
 
       <main style={{ padding: 18, flex: 1 }}>
         <section style={{ backgroundColor: '#f8fafc', border: '1px solid #e5e8eb', borderRadius: 16, padding: 16 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, margin: '0 0 12px' }}>매장 기본 정보 입력</h2>
+          <h2 style={{ fontSize: 15, fontWeight: 800, margin: '0 0 12px' }}>매장 정보 입력</h2>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <input
@@ -246,10 +233,17 @@ export default function AiStorePage() {
             </div>
             <input
               type="text"
-              placeholder="대표 메뉴·상품 또는 핵심 서비스"
+              placeholder="대표 메뉴·상품 또는 핵심 서비스 (예: 한우국밥, 수제돈까스)"
               value={storeMenu}
               onChange={(e) => setStoreMenu(e.target.value)}
               style={{ padding: 12, borderRadius: 10, border: '1px solid #d1d6db', fontSize: 14, backgroundColor: '#fff' }}
+            />
+            <input
+              type="text"
+              placeholder="우리 가게만의 자랑 한 줄 (선택: 예 - 매일 아침 직접 끓이는 육수)"
+              value={extraNote}
+              onChange={(e) => setExtraNote(e.target.value)}
+              style={{ padding: 12, borderRadius: 10, border: '1px solid #d1d6db', fontSize: 13, backgroundColor: '#fff' }}
             />
           </div>
 
@@ -278,40 +272,49 @@ export default function AiStorePage() {
             })}
           </div>
 
+          {aiError && <p style={{ color: '#e11d48', fontSize: 12, marginTop: 10 }}>{aiError}</p>}
+
           <button
             onClick={runAiDiagnosis}
+            disabled={aiLoading}
             style={{
               width: '100%',
               marginTop: 16,
               padding: 14,
-              backgroundColor: '#2563eb',
+              backgroundColor: aiLoading ? '#93c5fd' : '#2563eb',
               color: '#fff',
               border: 'none',
               borderRadius: 12,
               fontSize: 15,
               fontWeight: 700,
-              cursor: 'pointer',
+              cursor: aiLoading ? 'wait' : 'pointer',
             }}
           >
-            AI 추천 점수 &amp; 홍보 패키지 생성하기
+            {aiLoading ? 'AI가 매장을 분석하고 문구를 작성 중입니다...' : '실시간 AI 추천 점수 & 홍보 4종 생성하기'}
           </button>
         </section>
 
         {aiReport && (
           <section style={{ marginTop: 20, border: '1px solid #dbeafe', borderRadius: 16, padding: 18, backgroundColor: '#f8fbff' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <div style={{ fontSize: 13, color: '#4e5968', fontWeight: 700 }}>{aiReport.name}</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#2563eb', marginTop: 2 }}>
-                  {aiReport.score}점 <span style={{ fontSize: 14, color: '#6b7684', fontWeight: 600 }}>/ 100점</span>
-                </div>
-              </div>
-              <span style={{ backgroundColor: '#2563eb', color: '#fff', padding: '6px 12px', borderRadius: 99, fontSize: 12, fontWeight: 700 }}>
-                {aiReport.score >= 80 ? 'AI 추천 최상위권' : '보완 시 상위 노출 가능'}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, backgroundColor: aiReport.isLiveAi ? '#dcfce7' : '#e2e8f0', color: aiReport.isLiveAi ? '#166534' : '#475569' }}>
+                {aiReport.isLiveAi ? '✨ 실시간 AI 맞춤 분석 완료' : '기본 템플릿 분석'}
+              </span>
+              <span style={{ backgroundColor: '#2563eb', color: '#fff', padding: '4px 10px', borderRadius: 99, fontSize: 11, fontWeight: 700 }}>
+                {aiReport.grade}
               </span>
             </div>
 
-            <p style={{ fontSize: 13, color: '#334155', marginTop: 10, lineHeight: 1.5 }}>{aiReport.missingTip}</p>
+            <div>
+              <div style={{ fontSize: 14, color: '#4e5968', fontWeight: 700 }}>{aiReport.name}</div>
+              <div style={{ fontSize: 30, fontWeight: 900, color: '#2563eb', marginTop: 2 }}>
+                {aiReport.score}점 <span style={{ fontSize: 14, color: '#6b7684', fontWeight: 600 }}>/ 100점</span>
+              </div>
+            </div>
+
+            <p style={{ fontSize: 13, color: '#334155', marginTop: 10, lineHeight: 1.6, backgroundColor: '#fff', padding: 11, borderRadius: 10, border: '1px solid #e0e7ff' }}>
+              💡 {aiReport.missingTip}
+            </p>
 
             <div style={{ marginTop: 14 }}>
               <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>🔑 AI가 인식하는 핵심 키워드 TOP 5</div>
@@ -335,7 +338,7 @@ export default function AiStorePage() {
                     title: aiReport.name,
                     score: aiReport.score,
                     keywords: aiReport.keywords,
-                    text: `[AI 가게 검색 진단 결과]\n가게명: ${aiReport.name}\nAI 추천 점수: ${aiReport.score}점\n핵심 키워드: ${aiReport.keywords.map((k) => `#${k}`).join(' ')}`,
+                    text: `[AI 가게 검색 진단 결과]\n가게명: ${aiReport.name}\nAI 추천 점수: ${aiReport.score}점 (${aiReport.grade})\n핵심 키워드: ${aiReport.keywords.map((k) => `#${k}`).join(' ')}`,
                   })
                 }
                 style={{ padding: 12, backgroundColor: '#fee500', color: '#191919', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
@@ -368,7 +371,7 @@ export default function AiStorePage() {
                   복사하기
                 </button>
               </div>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.placeBio}</pre>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.6 }}>{aiReport.placeBio}</pre>
             </div>
 
             <div style={{ marginTop: 12, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
@@ -381,7 +384,7 @@ export default function AiStorePage() {
                   복사하기
                 </button>
               </div>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.qnaList}</pre>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.6 }}>{aiReport.qnaList}</pre>
             </div>
 
             <div style={{ marginTop: 12, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
@@ -394,8 +397,23 @@ export default function AiStorePage() {
                   복사하기
                 </button>
               </div>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.snsPost}</pre>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.6 }}>{aiReport.snsPost}</pre>
             </div>
+
+            {aiReport.reviewReply && (
+              <div style={{ marginTop: 12, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>4️⃣ 손님 리뷰 감사 답글 템플릿</span>
+                  <button
+                    onClick={() => handleCopyText(aiReport.reviewReply, '리뷰 답글이 복사되었습니다!')}
+                    style={{ fontSize: 11, padding: '4px 8px', borderRadius: 6, border: '1px solid #2563eb', color: '#2563eb', background: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    복사하기
+                  </button>
+                </div>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.6 }}>{aiReport.reviewReply}</pre>
+              </div>
+            )}
           </section>
         )}
 
@@ -416,7 +434,7 @@ export default function AiStorePage() {
       </main>
 
       <footer style={{ marginTop: 'auto', padding: '18px 20px 28px', backgroundColor: '#f8fafc', borderTop: '1px solid #e5e8eb', fontSize: 11, color: '#8b95a1', lineHeight: 1.6 }}>
-        <div>입력하신 매장 정보는 서버에 저장되지 않으며 브라우저에서 즉시 생성됩니다.</div>
+        <div>입력하신 매장 정보는 서버에 저장되지 않으며 진단 완료 즉시 폐기됩니다.</div>
         <div style={{ display: 'flex', gap: 12, marginTop: 8, fontWeight: 700 }}>
           <Link href="/" style={{ color: '#4e5968', textDecoration: 'none' }}>지원금 조회</Link>
           <span>·</span>
