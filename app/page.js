@@ -2,11 +2,27 @@
 
 import { useState, useEffect, useRef } from 'react';
 
-const REGION_OPTIONS = [
-  '전국', '서울', '경기', '인천', '부산', '대구',
-  '광주', '대전', '울산', '세종', '강원', '충북',
-  '충남', '전북', '전남', '경북', '경남', '제주',
+const REGION_LINKS = [
+  { slug: 'seoul', name: '서울' },
+  { slug: 'gyeonggi', name: '경기' },
+  { slug: 'incheon', name: '인천' },
+  { slug: 'busan', name: '부산' },
+  { slug: 'daegu', name: '대구' },
+  { slug: 'gwangju', name: '광주' },
+  { slug: 'daejeon', name: '대전' },
+  { slug: 'ulsan', name: '울산' },
+  { slug: 'sejong', name: '세종' },
+  { slug: 'gangwon', name: '강원' },
+  { slug: 'chungbuk', name: '충북' },
+  { slug: 'chungnam', name: '충남' },
+  { slug: 'jeonbuk', name: '전북' },
+  { slug: 'jeonnam', name: '전남' },
+  { slug: 'gyeongbuk', name: '경북' },
+  { slug: 'gyeongnam', name: '경남' },
+  { slug: 'jeju', name: '제주' },
 ];
+
+const REGION_OPTIONS = ['전국', ...REGION_LINKS.map((r) => r.name)];
 
 const INDUSTRY_OPTIONS = [
   '전업종',
@@ -50,7 +66,7 @@ export default function HomePage() {
   const [bizResult, setBizResult] = useState(null);
   const [bizError, setBizError] = useState('');
 
-  // 지원금 맞춤 필터 상태
+  // 지원금 맞춤 필터 상태 (드롭다운 압축)
   const [region, setRegion] = useState('전국');
   const [category, setCategory] = useState('전업종');
   const [stage, setStage] = useState('전체');
@@ -201,7 +217,7 @@ export default function HomePage() {
       `Q3. ${area} 근처에서 예약이나 문의가 편한 ${shortType}이 있나요?\nA3. ${name}은 네이버 플레이스를 통해 영업시간과 대표 메뉴(${menu})를 투명하게 안내하고 있습니다.`,
     ].join('\n\n');
 
-    const snsPost = `✨ ${area}에서 ${shortType} 찾으신다면 '${name}'!\n\n대표 추천: ${menu}\n우리 매장 강점: ${selectedPerks.map((p) => `✔ ${p}`).join(' ')}\n\n오늘도 정성을 다해 준비했습니다. 편하게 들러주세요!\n\n${keywords.map((k) => `#${k.replace(/\s+/g, '')}`).join(' ')} #${area.replace(/\s+/g, '')}맛집 #${area.replace(/\s+/g, '')}추천`;
+    const snsPost = `✨ ${area}에서 ${shortType} 찾으신다면 '${name}'!\n\n대표 추천: ${menu}\n우리 매장 강점: ${selectedPerks.map((p) => `✔ ${p}`).join(' ')}\n\n오늘도 정성을 다해 준비했습니다. 편하게 들러주세요!\n\n${keywords.map((k) => `#${k.replace(/\s+/g, '')}`).join(' ')} #${area.replace(/\s+/g, '')}추천`;
 
     setAiReport({
       name,
@@ -244,15 +260,7 @@ export default function HomePage() {
     const netProfit = price - cost - platformFee - deliv - vatEstimate;
     const marginRate = price > 0 ? ((netProfit / price) * 100).toFixed(1) : '0.0';
 
-    return {
-      price,
-      cost,
-      platformFee,
-      deliv,
-      vatEstimate,
-      netProfit,
-      marginRate,
-    };
+    return { price, cost, platformFee, deliv, vatEstimate, netProfit, marginRate };
   };
 
   useEffect(() => {
@@ -349,14 +357,14 @@ export default function HomePage() {
   return (
     <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', backgroundColor: '#ffffff', boxShadow: '0 0 20px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column' }}>
       {/* 상단 헤더 */}
-      <header style={{ padding: '20px 20px 14px', borderBottom: '1px solid #f0f2f5' }}>
+      <header style={{ padding: '18px 20px 14px', borderBottom: '1px solid #f0f2f5' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: '#2563eb', backgroundColor: '#eff6ff', padding: '4px 10px', borderRadius: 99 }}>
             소상공인 무료 자가진단
           </span>
           <span style={{ fontSize: 12, color: '#8b95a1' }}>회원가입 0원 · 즉시 조회</span>
         </div>
-        <h1 style={{ fontSize: 21, fontWeight: 800, margin: '10px 0 4px', letterSpacing: '-0.4px' }}>
+        <h1 style={{ fontSize: 20, fontWeight: 800, margin: '10px 0 4px', letterSpacing: '-0.4px' }}>
           사장님 10초 지원금 & AI 가게 진단
         </h1>
         <p style={{ fontSize: 13, color: '#4e5968', margin: 0 }}>
@@ -364,11 +372,11 @@ export default function HomePage() {
         </p>
 
         {/* 상단 3단 탭 전환 */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginTop: 16, backgroundColor: '#f2f4f6', padding: 4, borderRadius: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginTop: 14, backgroundColor: '#f2f4f6', padding: 4, borderRadius: 12 }}>
           <button
             onClick={() => setActiveTab('grant')}
             style={{
-              padding: '10px 4px',
+              padding: '9px 4px',
               borderRadius: 9,
               border: 'none',
               fontWeight: 700,
@@ -384,7 +392,7 @@ export default function HomePage() {
           <button
             onClick={() => setActiveTab('ai')}
             style={{
-              padding: '10px 4px',
+              padding: '9px 4px',
               borderRadius: 9,
               border: 'none',
               fontWeight: 700,
@@ -400,7 +408,7 @@ export default function HomePage() {
           <button
             onClick={() => setActiveTab('margin')}
             style={{
-              padding: '10px 4px',
+              padding: '9px 4px',
               borderRadius: 9,
               border: 'none',
               fontWeight: 700,
@@ -422,12 +430,13 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* 탭 1: 10초 지원금 자가진단 */}
+      {/* 탭 1: 10초 지원금 자가진단 (압축 UI 적용) */}
       {activeTab === 'grant' && (
-        <main style={{ padding: 20, flex: 1 }}>
-          <section style={{ backgroundColor: '#f8fafc', border: '1px solid #e5e8eb', borderRadius: 16, padding: 16 }}>
-            <label style={{ display: 'block', fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
-              1. 사업자등록번호 입력 (국세청 과세유형 자동 판별)
+        <main style={{ padding: 18, flex: 1 }}>
+          {/* 압축 조회·필터 통합 박스 */}
+          <section style={{ backgroundColor: '#f8fafc', border: '1px solid #e5e8eb', borderRadius: 16, padding: 14 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+              사업자등록번호 입력 (국세청 과세유형 자동 판별)
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
@@ -438,19 +447,20 @@ export default function HomePage() {
                 onChange={(e) => setBizInput(formatBizNo(e.target.value))}
                 style={{
                   flex: 1,
-                  padding: '12px 14px',
-                  fontSize: 16,
+                  padding: '10px 12px',
+                  fontSize: 15,
                   fontWeight: 700,
                   borderRadius: 10,
                   border: '1px solid #d1d6db',
                   outline: 'none',
+                  backgroundColor: '#fff',
                 }}
               />
               <button
                 onClick={() => handleLookupBiz()}
                 disabled={bizLoading}
                 style={{
-                  padding: '0 18px',
+                  padding: '0 16px',
                   backgroundColor: '#2563eb',
                   color: '#fff',
                   border: 'none',
@@ -464,128 +474,85 @@ export default function HomePage() {
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: '#8b95a1' }}>미리보기:</span>
+            <div style={{ display: 'flex', gap: 6, marginTop: 7, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: 11, color: '#8b95a1' }}>미리보기:</span>
               <button
                 onClick={() => handleLookupBiz('1234567892')}
-                style={{ fontSize: 11, padding: '3px 8px', borderRadius: 6, border: '1px solid #d1d6db', background: '#fff', cursor: 'pointer' }}
+                style={{ fontSize: 11, padding: '2px 7px', borderRadius: 6, border: '1px solid #d1d6db', background: '#fff', cursor: 'pointer' }}
               >
                 간이과세자 예시
               </button>
               <button
                 onClick={() => handleLookupBiz('1234567891')}
-                style={{ fontSize: 11, padding: '3px 8px', borderRadius: 6, border: '1px solid #d1d6db', background: '#fff', cursor: 'pointer' }}
+                style={{ fontSize: 11, padding: '2px 7px', borderRadius: 6, border: '1px solid #d1d6db', background: '#fff', cursor: 'pointer' }}
               >
                 일반과세자 예시
               </button>
             </div>
 
-            {bizError && <p style={{ color: '#e11d48', fontSize: 13, marginTop: 8 }}>{bizError}</p>}
+            {bizError && <p style={{ color: '#e11d48', fontSize: 12, marginTop: 8 }}>{bizError}</p>}
 
             {bizResult && (
-              <div style={{ marginTop: 12, padding: 12, backgroundColor: '#ffffff', borderRadius: 12, border: '1px solid #dbeafe' }}>
+              <div style={{ marginTop: 10, padding: 10, backgroundColor: '#ffffff', borderRadius: 10, border: '1px solid #dbeafe' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#1e40af' }}>
                     {bizResult.status} · {bizResult.taxType}
                   </span>
-                  <span style={{ fontSize: 11, backgroundColor: '#dbeafe', color: '#1d4ed8', padding: '2px 8px', borderRadius: 99, fontWeight: 700 }}>
+                  <span style={{ fontSize: 11, backgroundColor: '#dbeafe', color: '#1d4ed8', padding: '2px 7px', borderRadius: 99, fontWeight: 700 }}>
                     확인완료
                   </span>
                 </div>
                 {bizResult.notice && (
-                  <p style={{ fontSize: 11, color: '#6b7684', margin: '6px 0 0' }}>{bizResult.notice}</p>
+                  <p style={{ fontSize: 11, color: '#6b7684', margin: '5px 0 0' }}>{bizResult.notice}</p>
                 )}
               </div>
             )}
-          </section>
 
-          {/* 2. 지역 선택 (전국 + 17개 시·도) */}
-          <section style={{ marginTop: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>2. 사업장 지역 선택</span>
-              <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700 }}>{region}</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 5 }}>
-              {REGION_OPTIONS.map((reg) => (
-                <button
-                  key={reg}
-                  onClick={() => setRegion(reg)}
-                  style={{
-                    padding: '7px 2px',
-                    borderRadius: 8,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: region === reg ? '1px solid #2563eb' : '1px solid #e5e8eb',
-                    backgroundColor: region === reg ? '#eff6ff' : '#ffffff',
-                    color: region === reg ? '#2563eb' : '#4e5968',
-                  }}
+            {/* 지역 · 업종 · 창업연차 드롭다운 압축 영역 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.35fr', gap: 8, marginTop: 12 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#6b7684', marginBottom: 4 }}>지역</label>
+                <select
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  style={{ width: '100%', padding: '9px 10px', borderRadius: 9, border: '1px solid #d1d6db', fontSize: 13, fontWeight: 600, backgroundColor: '#fff' }}
                 >
-                  {reg}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* 3. 업종 선택 (10대 분야) */}
-          <section style={{ marginTop: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>3. 업종 선택 (10대 분야)</span>
-              <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700 }}>{category}</span>
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {INDUSTRY_OPTIONS.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setCategory(cat)}
-                  style={{
-                    padding: '6px 11px',
-                    borderRadius: 99,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: category === cat ? '1px solid #2563eb' : '1px solid #e5e8eb',
-                    backgroundColor: category === cat ? '#eff6ff' : '#ffffff',
-                    color: category === cat ? '#2563eb' : '#4e5968',
-                  }}
+                  {REGION_OPTIONS.map((reg) => (
+                    <option key={reg} value={reg}>{reg}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#6b7684', marginBottom: 4 }}>업종 (10대 분야)</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  style={{ width: '100%', padding: '9px 10px', borderRadius: 9, border: '1px solid #d1d6db', fontSize: 13, fontWeight: 600, backgroundColor: '#fff' }}
                 >
-                  {cat}
-                </button>
-              ))}
+                  {INDUSTRY_OPTIONS.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 8 }}>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#6b7684', marginBottom: 4 }}>창업 연차 · 운영 형태</label>
+              <select
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                style={{ width: '100%', padding: '9px 10px', borderRadius: 9, border: '1px solid #d1d6db', fontSize: 13, fontWeight: 600, backgroundColor: '#fff' }}
+              >
+                {STAGE_OPTIONS.map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
             </div>
           </section>
 
-          {/* 4. 사업 연차 · 1인 사업자 조건 */}
-          <section style={{ marginTop: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>4. 창업 연차 · 운영 형태</span>
-              <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700 }}>{stage}</span>
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {STAGE_OPTIONS.map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setStage(st)}
-                  style={{
-                    padding: '6px 11px',
-                    borderRadius: 99,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: stage === st ? '1px solid #2563eb' : '1px solid #e5e8eb',
-                    backgroundColor: stage === st ? '#eff6ff' : '#ffffff',
-                    color: stage === st ? '#2563eb' : '#4e5968',
-                  }}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* 지원금 결과 리스트 */}
-          <section style={{ marginTop: 22 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          {/* 지원금 결과 리스트 (첫 화면에 바로 노출) */}
+          <section style={{ marginTop: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
                 맞춤 지원사업 <span style={{ color: '#2563eb' }}>{filteredGrants.length}건</span>
               </h2>
@@ -596,102 +563,83 @@ export default function HomePage() {
               <p style={{ fontSize: 14, color: '#6b7684', textAlign: 'center', padding: 24 }}>최신 지원금을 불러오는 중입니다...</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {filteredGrants.map((grant, index) => {
+                {filteredGrants.map((grant) => {
                   const isRegionMatch = region !== '전국' && (grant.regions || []).includes(region);
                   const isIndustryMatch = category !== '전업종' && (grant.industries || []).includes(category);
                   const isHighlighted = isRegionMatch || isIndustryMatch;
 
                   return (
-                    <div key={grant.id}>
-                      <div
-                        style={{
-                          border: isHighlighted ? '1.5px solid #93c5fd' : '1px solid #e5e8eb',
-                          borderRadius: 16,
-                          padding: 16,
-                          backgroundColor: isHighlighted ? '#f8fbff' : '#ffffff',
-                        }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                            {isRegionMatch && (
-                              <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', backgroundColor: '#0f172a', padding: '3px 7px', borderRadius: 6 }}>
-                                {region} 지역특화
-                              </span>
-                            )}
-                            {isIndustryMatch && (
-                              <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', backgroundColor: '#2563eb', padding: '3px 7px', borderRadius: 6 }}>
-                                {category} 우대
-                              </span>
-                            )}
-                            <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', backgroundColor: '#eff6ff', padding: '3px 8px', borderRadius: 6 }}>
-                              {grant.amount}
+                    <div
+                      key={grant.id}
+                      style={{
+                        border: isHighlighted ? '1.5px solid #93c5fd' : '1px solid #e5e8eb',
+                        borderRadius: 16,
+                        padding: 15,
+                        backgroundColor: isHighlighted ? '#f8fbff' : '#ffffff',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                          {isRegionMatch && (
+                            <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', backgroundColor: '#0f172a', padding: '3px 7px', borderRadius: 6 }}>
+                              {region} 지역특화
                             </span>
-                          </div>
-                          <span style={{ fontSize: 11, color: '#6b7684', whiteSpace: 'nowrap' }}>{grant.deadline}</span>
+                          )}
+                          {isIndustryMatch && (
+                            <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', backgroundColor: '#2563eb', padding: '3px 7px', borderRadius: 6 }}>
+                              {category} 우대
+                            </span>
+                          )}
+                          <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', backgroundColor: '#eff6ff', padding: '3px 8px', borderRadius: 6 }}>
+                            {grant.amount}
+                          </span>
                         </div>
-                        <h3 style={{ fontSize: 15, fontWeight: 700, margin: '6px 0', lineHeight: 1.4 }}>{grant.title}</h3>
-                        <p style={{ fontSize: 13, color: '#4e5968', margin: '0 0 10px', lineHeight: 1.5 }}>{grant.summary}</p>
-                        <div style={{ fontSize: 12, color: '#8b95a1', marginBottom: 12 }}>주관: {grant.org}</div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                          <a
-                            href={grant.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{
-                              textAlign: 'center',
-                              padding: '10px',
-                              backgroundColor: '#2563eb',
-                              color: '#fff',
-                              borderRadius: 10,
-                              fontSize: 13,
-                              fontWeight: 700,
-                              textDecoration: 'none',
-                            }}
-                          >
-                            공고 원문 보기
-                          </a>
-                          <button
-                            onClick={() =>
-                              setShareModal({
-                                type: 'grant',
-                                title: grant.title,
-                                subtitle: `${grant.amount} (${grant.org})`,
-                                text: `[사장님 지원금 알림]\n${grant.title}\n혜택: ${grant.amount}\n지금 내 사업자번호로 대상 여부 확인하기!`,
-                              })
-                            }
-                            style={{
-                              padding: '10px',
-                              backgroundColor: '#fee500',
-                              color: '#191919',
-                              border: 'none',
-                              borderRadius: 10,
-                              fontSize: 13,
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            📤 카톡·인스타 공유
-                          </button>
-                        </div>
+                        <span style={{ fontSize: 11, color: '#6b7684', whiteSpace: 'nowrap' }}>{grant.deadline}</span>
                       </div>
-
-                      {index === 1 && (
-                        <div
+                      <h3 style={{ fontSize: 15, fontWeight: 700, margin: '6px 0', lineHeight: 1.4 }}>{grant.title}</h3>
+                      <p style={{ fontSize: 13, color: '#4e5968', margin: '0 0 10px', lineHeight: 1.5 }}>{grant.summary}</p>
+                      <div style={{ fontSize: 12, color: '#8b95a1', marginBottom: 12 }}>주관: {grant.org}</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                        <a
+                          href={grant.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           style={{
-                            marginTop: 12,
-                            padding: 14,
-                            borderRadius: 14,
-                            backgroundColor: '#f8fafc',
-                            border: '1px dashed #cbd5e1',
                             textAlign: 'center',
+                            padding: '10px',
+                            backgroundColor: '#2563eb',
+                            color: '#fff',
+                            borderRadius: 10,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            textDecoration: 'none',
                           }}
                         >
-                          <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 700 }}>AD · 소상공인 맞춤 제휴 영역</div>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: '#334155', marginTop: 4 }}>
-                            간이·일반과세자 부가세 환급 조회 & 매장 포스기 지원금 확인
-                          </div>
-                        </div>
-                      )}
+                          공고 원문 보기
+                        </a>
+                        <button
+                          onClick={() =>
+                            setShareModal({
+                              type: 'grant',
+                              title: grant.title,
+                              subtitle: `${grant.amount} (${grant.org})`,
+                              text: `[사장님 지원금 알림]\n${grant.title}\n혜택: ${grant.amount}\n지금 내 사업자번호로 대상 여부 확인하기!`,
+                            })
+                          }
+                          style={{
+                            padding: '10px',
+                            backgroundColor: '#fee500',
+                            color: '#191919',
+                            border: 'none',
+                            borderRadius: 10,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          📤 카톡·인스타 공유
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -699,22 +647,47 @@ export default function HomePage() {
             )}
           </section>
 
-          <div
-            onClick={() => setActiveTab('ai')}
-            style={{
-              marginTop: 20,
-              padding: 16,
-              borderRadius: 16,
-              backgroundColor: '#1e293b',
-              color: '#fff',
-              cursor: 'pointer',
-            }}
-          >
-            <div style={{ fontSize: 12, color: '#93c5fd', fontWeight: 700 }}>보너스 무료 진단</div>
-            <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>
-              요즘 손님들이 AI에게 물어볼 때 우리 가게도 추천될까? →
+          {/* 17개 시·도 전용 페이지 바로가기 (검색엔진 SEO 내부 링크) */}
+          <section style={{ marginTop: 24, padding: 15, backgroundColor: '#f8fafc', borderRadius: 14, border: '1px solid #e5e8eb' }}>
+            <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 8px' }}>
+              📍 전국 17개 시·도별 지원금 전용관
+            </h2>
+            <p style={{ fontSize: 12, color: '#6b7684', margin: '0 0 10px' }}>
+              우리 지역 신용보증재단·지자체 특화 공고를 한눈에 모아볼 수 있습니다.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {REGION_LINKS.map((r) => (
+                <a
+                  key={r.slug}
+                  href={`/grants/${r.slug}`}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    border: '1px solid #d1d6db',
+                    backgroundColor: '#ffffff',
+                    color: '#334155',
+                  }}
+                >
+                  {r.name} 지원금
+                </a>
+              ))}
             </div>
-          </div>
+          </section>
+
+          {/* 애드센스·SEO용 핵심 가이드 */}
+          <section style={{ marginTop: 18, padding: 15, borderRadius: 14, border: '1px solid #f0f2f5' }}>
+            <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 8px' }}>
+              소상공인 정부 지원금 신청 시 자주 놓치는 3가지
+            </h2>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: '#4e5968', lineHeight: 1.75 }}>
+              <li><strong>과세유형에 따른 지원 차이:</strong> 간이과세자는 공과금·고정비 바우처와 이자 보전 사업에서 우대받는 경우가 많으며, 일반과세자는 스마트상점·온라인 판로지원 등 자부담 매칭형 사업 활용 폭이 넓습니다.</li>
+              <li><strong>중앙부처 + 지자체 중복 확인:</strong> 중소벤처기업부(소상공인24·기업마당) 공고 외에 시·군청 자체 환경개선 보조금을 함께 신청하면 혜택을 크게 높일 수 있습니다.</li>
+              <li><strong>사전 서류 준비:</strong> 사업자등록증명원, 부가가치세 과세표준증명원, 국세·지방세 납세증명서는 홈택스·정부24에서 무료 발급해 두면 선착순 마감 공고에 빠르게 대응할 수 있습니다.</li>
+            </ul>
+          </section>
         </main>
       )}
 
@@ -746,9 +719,7 @@ export default function HomePage() {
                   style={{ padding: 12, borderRadius: 10, border: '1px solid #d1d6db', fontSize: 14, backgroundColor: '#fff' }}
                 >
                   {INDUSTRY_OPTIONS.filter((opt) => opt !== '전업종').map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
+                    <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
               </div>
@@ -846,16 +817,7 @@ export default function HomePage() {
                       text: `[AI 가게 검색 진단 결과]\n가게명: ${aiReport.name}\nAI 추천 점수: ${aiReport.score}점\n핵심 키워드: ${aiReport.keywords.map((k) => `#${k}`).join(' ')}`,
                     })
                   }
-                  style={{
-                    padding: 12,
-                    backgroundColor: '#fee500',
-                    color: '#191919',
-                    border: 'none',
-                    borderRadius: 10,
-                    fontSize: 13,
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                  }}
+                  style={{ padding: 12, backgroundColor: '#fee500', color: '#191919', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
                 >
                   💬 카톡 점수 공유
                 </button>
@@ -869,22 +831,12 @@ export default function HomePage() {
                       text: `${aiReport.name} AI 추천 진단 ${aiReport.score}점 달성! ${aiReport.keywords.map((k) => `#${k}`).join(' ')}`,
                     })
                   }
-                  style={{
-                    padding: 12,
-                    backgroundColor: '#191f28',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 10,
-                    fontSize: 13,
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                  }}
+                  style={{ padding: 12, backgroundColor: '#191f28', color: '#fff', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
                 >
                   📸 인스타 카드 저장
                 </button>
               </div>
 
-              {/* 복붙 패키지 1: 네이버 플레이스 소개글 */}
               <div style={{ marginTop: 16, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 700 }}>1️⃣ 네이버 플레이스 AI 최적화 소개글</span>
@@ -895,12 +847,9 @@ export default function HomePage() {
                     복사하기
                   </button>
                 </div>
-                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>
-                  {aiReport.placeBio}
-                </pre>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.placeBio}</pre>
               </div>
 
-              {/* 복붙 패키지 2: AI 예상 Q&A 3세트 */}
               <div style={{ marginTop: 12, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 700 }}>2️⃣ AI 검색 대비 예상 질문·답변 (Q&A 3세트)</span>
@@ -911,12 +860,9 @@ export default function HomePage() {
                     복사하기
                   </button>
                 </div>
-                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>
-                  {aiReport.qnaList}
-                </pre>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.qnaList}</pre>
               </div>
 
-              {/* 복붙 패키지 3: 인스타·당근마켓 홍보글 */}
               <div style={{ marginTop: 12, backgroundColor: '#fff', padding: 12, borderRadius: 12, border: '1px solid #e5e8eb' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 700 }}>3️⃣ 인스타그램 · 당근마켓 홍보글 초안</span>
@@ -927,9 +873,7 @@ export default function HomePage() {
                     복사하기
                   </button>
                 </div>
-                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>
-                  {aiReport.snsPost}
-                </pre>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 12, color: '#334155', fontFamily: 'inherit', lineHeight: 1.5 }}>{aiReport.snsPost}</pre>
               </div>
             </section>
           )}
@@ -1056,7 +1000,6 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* 마진 계산 결과 카드 */}
           <section style={{ marginTop: 18, border: '1.5px solid #bfdbfe', borderRadius: 16, padding: 18, backgroundColor: '#f8fbff' }}>
             <div style={{ fontSize: 13, color: '#4e5968', fontWeight: 700 }}>주문 1건당 실제 남는 순수익</div>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 4 }}>
@@ -1121,7 +1064,7 @@ export default function HomePage() {
         </main>
       )}
 
-      {/* 공통 하단 푸터 (개인정보 안심 안내 + 애드센스 필수 페이지 링크) */}
+      {/* 공통 하단 푸터 */}
       <footer style={{ marginTop: 'auto', padding: '18px 20px 28px', backgroundColor: '#f8fafc', borderTop: '1px solid #e5e8eb', fontSize: 11, color: '#8b95a1', lineHeight: 1.6 }}>
         <div>
           입력하신 사업자등록번호와 매장 정보는 서버에 저장되지 않으며 조회 즉시 폐기됩니다. 본 서비스의 지원사업 정보는 중소벤처기업부·국세청 공공데이터를 기반으로 제공됩니다.
