@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next';
+
 export const metadata = {
   metadataBase: new URL('https://boss-toolkit-eight.vercel.app'),
   title: '사장님 10초 지원금 & AI 가게 검색 진단 | 무료 자영업자 도구',
@@ -41,6 +43,7 @@ export default function RootLayout({ children }) {
         }}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
